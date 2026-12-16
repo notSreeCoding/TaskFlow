@@ -10,17 +10,11 @@ namespace TaskFlow.Api.Controllers
     public class TaskItemController : ControllerBase
     {
         private readonly ITaskItemService _service;
-        private readonly IValidator<CreateTaskItemRequest> _createValidator;
-        private readonly IValidator<UpdateTaskItemRequest> _updateValidator;
 
         public TaskItemController(
-            ITaskItemService service,
-            IValidator<CreateTaskItemRequest> createValidator,
-            IValidator<UpdateTaskItemRequest> updateValidator)
+            ITaskItemService service)
         {
             _service = service;
-            _createValidator = createValidator;
-            _updateValidator = updateValidator;
         }
 
         [HttpGet]
@@ -51,14 +45,7 @@ namespace TaskFlow.Api.Controllers
         public async Task<ActionResult<ApiResponse<TaskItemResponse>>> Create(
             [FromBody] CreateTaskItemRequest request)
         {
-            var validation = await _createValidator.ValidateAsync(request);
-
-            if (!validation.IsValid)
-            {
-                return BadRequest(ApiResponse<TaskItemResponse>
-                    .Fail("Validation failed.", validation.ToDictionary()));
-            }
-
+            
             var task = await _service.CreateAsync(request);
 
             return CreatedAtAction(
@@ -73,13 +60,6 @@ namespace TaskFlow.Api.Controllers
             int id,
             [FromBody] UpdateTaskItemRequest request)
         {
-            var validation = await _updateValidator.ValidateAsync(request);
-
-            if (!validation.IsValid)
-            {
-                return BadRequest(ApiResponse<TaskItemResponse>
-                    .Fail("Validation failed.", validation.ToDictionary()));
-            }
 
             var task = await _service.UpdateAsync(id, request);
 

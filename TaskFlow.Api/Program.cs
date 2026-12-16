@@ -1,5 +1,8 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Common;
+using TaskFlow.Api.Filters;
 using TaskFlow.Api.Middlewares;
 using TaskFlow.BLL.Services;
 using TaskFlow.BLL.Validators;
@@ -11,7 +14,27 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ValidationFilter>();
+})
+.ConfigureApiBehaviorOptions(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(x => x.Value != null && x.Value.Errors.Count > 0)
+            .ToDictionary(x => x.Key,
+                x => x.Value!.Errors
+                     .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage)
+                        ? "Invalid value."
+                        : e.ErrorMessage)
+                    .ToArray()
+            );
+
+        return new BadRequestObjectResult(ApiResponse<object?>.Fail(" Validation failed.", errors));
+    };
+});
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
