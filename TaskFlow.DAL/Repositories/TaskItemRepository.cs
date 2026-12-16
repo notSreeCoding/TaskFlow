@@ -27,13 +27,31 @@ namespace TaskFlow.DAL.Repositories
 				.ToListAsync();
 		}
 
-		public Task<PageSlice<TaskItem>> GetPagedAsync(int pageNumber, int pageSize)
+		public Task<PageSlice<TaskItem>> GetPagedAsync(TaskQueryOptions options)
 		{
-			return _context.TaskItems
-				.AsNoTracking()
+			IQueryable<TaskItem> query = _context.TaskItems
+				.AsNoTracking();
+
+			if (options.IsCompleted.HasValue)
+			{
+				query = query.Where(t =>
+					t.IsCompleted == options.IsCompleted.Value);
+			}
+
+			var search = options.Search?.Trim();
+
+			if (!string.IsNullOrWhiteSpace(search))
+			{
+				query = query.Where(t =>
+					t.Title.Contains(search) ||
+					(t.Description != null &&
+					 t.Description.Contains(search)));
+			}
+
+			return query
 				.OrderByDescending(t => t.CreatedAt)
 				.ThenByDescending(t => t.Id)
-				.ToPageAsync(pageNumber, pageSize);
+				.ToPageAsync(options.PageNumber, options.PageSize);
 		}
 
 		public Task<TaskItem?> GetByIdAsync(int id)

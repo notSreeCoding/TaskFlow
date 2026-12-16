@@ -20,7 +20,7 @@ namespace TaskFlow.Api.Controllers
 
         [HttpGet]
         public async Task<ActionResult<ApiResponse<PagedResponse<TaskItemResponse>>>> GetPaged(
-            [FromQuery] PaginationRequest request)
+            [FromQuery] TaskQueryRequest request)
         {
             var tasks = await _service.GetPagedAsync(request);
 
