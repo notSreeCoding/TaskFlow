@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Middlewares;
 using TaskFlow.BLL.Services;
 using TaskFlow.BLL.Validators;
 using TaskFlow.DAL.Data;
@@ -37,6 +38,9 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 

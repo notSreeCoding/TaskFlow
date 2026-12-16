@@ -107,5 +107,11 @@ namespace TaskFlow.Api.Controllers
             return Ok(ApiResponse<object?>
                 .Ok(null, "Task deleted successfully."));
         }
-    }
+
+		[HttpGet("test-error")]
+		public IActionResult TestError()
+		{
+			throw new InvalidOperationException("Testing middleware");
+		}
+	}
 }
