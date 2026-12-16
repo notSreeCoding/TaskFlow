@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.Api.Common;
 using TaskFlow.Api.Filters;
+using TaskFlow.Api.Middlewares;
 using TaskFlow.BLL.Services;
 using TaskFlow.BLL.Validators;
 using TaskFlow.DAL.Data;
@@ -60,6 +61,9 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 
