@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Api.Common;
 using TaskFlow.BLL.DTOs;
+using TaskFlow.BLL.DTOs.Common;
 
 namespace TaskFlow.Api.Controllers
 {
@@ -18,11 +19,12 @@ namespace TaskFlow.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<List<TaskItemResponse>>>> GetAll()
+        public async Task<ActionResult<ApiResponse<PagedResponse<TaskItemResponse>>>> GetPaged(
+            [FromQuery] PaginationRequest request)
         {
-            var tasks = await _service.GetAllAsync();
+            var tasks = await _service.GetPagedAsync(request);
 
-            return Ok(ApiResponse<List<TaskItemResponse>>
+            return Ok(ApiResponse<PagedResponse<TaskItemResponse>>
                 .Ok(tasks, "Tasks retrieved successfully."));
         }
 
