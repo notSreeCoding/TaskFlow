@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.DAL.Common;
 using TaskFlow.DAL.Data;
 using TaskFlow.DAL.Entities;
 using TaskFlow.DAL.Interfaces;
@@ -24,6 +25,15 @@ namespace TaskFlow.DAL.Repositories
 			return _context.TaskItems
 				.AsNoTracking()
 				.ToListAsync();
+		}
+
+		public Task<PageSlice<TaskItem>> GetPagedAsync(int pageNumber, int pageSize)
+		{
+			return _context.TaskItems
+				.AsNoTracking()
+				.OrderByDescending(t => t.CreatedAt)
+				.ThenByDescending(t => t.Id)
+				.ToPageAsync(pageNumber, pageSize);
 		}
 
 		public Task<TaskItem?> GetByIdAsync(int id)

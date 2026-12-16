@@ -1,5 +1,6 @@
-﻿using System.Security.AccessControl;
+using System.Security.AccessControl;
 using TaskFlow.BLL.DTOs;
+using TaskFlow.BLL.DTOs.Common;
 using TaskFlow.DAL.Entities;
 using TaskFlow.DAL.Interfaces;
 
@@ -48,6 +49,18 @@ namespace TaskFlow.BLL.Services
         {
             var tasks = await _repository.GetAllAsync();
             return tasks.Select(MapToResponse).ToList();
+        }
+
+        public async Task<PagedResponse<TaskItemResponse>> GetPagedAsync(PaginationRequest request)
+        {
+            var page = await _repository.GetPagedAsync(request.PageNumber, request.PageSize);
+            var items = page.Items.Select(MapToResponse).ToList();
+
+            return new PagedResponse<TaskItemResponse>(
+                items,
+                request.PageNumber,
+                request.PageSize,
+                page.TotalCount);
         }
 
         public async Task<TaskItemResponse?> GetByIdAsync(int id)
