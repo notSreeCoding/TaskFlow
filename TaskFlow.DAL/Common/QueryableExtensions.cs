@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.DAL.Enums;
 
 namespace TaskFlow.DAL.Common
 {
@@ -24,6 +26,19 @@ namespace TaskFlow.DAL.Common
 				.ToListAsync(cancellationToken);
 
 			return new PageSlice<T>(items, totalCount);
+		}
+
+
+
+		public static IOrderedQueryable<T> OrderByDirection<T, TKey>(this IQueryable<T> query,
+			Expression<Func<T, TKey>> keySelector,
+			SortDirection direction)
+		{
+			return direction switch
+			{
+				SortDirection.Asc => query.OrderBy(keySelector),
+				SortDirection.Desc => query.OrderByDescending(keySelector)
+			};
 		}
 	}
 }

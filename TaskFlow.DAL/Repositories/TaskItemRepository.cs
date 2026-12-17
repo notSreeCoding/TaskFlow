@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TaskFlow.DAL.Common;
 using TaskFlow.DAL.Data;
 using TaskFlow.DAL.Entities;
+using TaskFlow.DAL.Enums;
 using TaskFlow.DAL.Interfaces;
 
 namespace TaskFlow.DAL.Repositories
@@ -48,10 +49,28 @@ namespace TaskFlow.DAL.Repositories
 					 t.Description.Contains(search)));
 			}
 
-			return query
-				.OrderByDescending(t => t.CreatedAt)
-				.ThenByDescending(t => t.Id)
-				.ToPageAsync(options.PageNumber, options.PageSize);
+			var orderedQuery = options.SortBy switch
+			{
+				TaskSortField.Title =>
+					query.OrderByDirection(t => t.Title, options.Direction),
+
+				TaskSortField.CreatedAt =>
+					query.OrderByDirection(t => t.CreatedAt, options.Direction),
+
+				TaskSortField.UpdatedAt =>
+					query.OrderByDirection(t => t.UpdatedAt, options.Direction),
+
+				_ => throw new ArgumentOutOfRangeException(nameof(options.SortBy))
+			};
+
+			orderedQuery = options.Direction == SortDirection.Asc
+				? orderedQuery.ThenBy(t => t.Id)	
+				: orderedQuery.ThenByDescending(t => t.Id);
+
+			return orderedQuery.ToPageAsync(
+				options.PageNumber,
+				options.PageSize
+			);
 		}
 
 		public Task<TaskItem?> GetByIdAsync(int id)

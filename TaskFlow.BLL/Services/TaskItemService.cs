@@ -58,7 +58,9 @@ namespace TaskFlow.BLL.Services
                 request.PageNumber,
                 request.PageSize,
                 request.Search,
-                request.IsCompleted);
+                request.IsCompleted,
+                request.SortBy,
+                request.Direction);
 
             var page = await _repository.GetPagedAsync(options);
             var items = page.Items.Select(MapToResponse).ToList();

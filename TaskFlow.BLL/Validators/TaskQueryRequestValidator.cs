@@ -10,6 +10,9 @@ namespace TaskFlow.BLL.Validators
         {
             RuleFor(x => x.Search)
                 .MaximumLength(100);
-        }
+
+			RuleFor(x => x.SortBy).IsInEnum();
+			RuleFor(x => x.Direction).IsInEnum();
+		}
     }
 }
