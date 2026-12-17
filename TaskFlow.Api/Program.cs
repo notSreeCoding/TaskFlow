@@ -1,12 +1,15 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.Api.Common;
 using TaskFlow.Api.Filters;
+using TaskFlow.BLL.Interfaces;
 using TaskFlow.Api.Middlewares;
 using TaskFlow.BLL.Services;
 using TaskFlow.BLL.Validators;
 using TaskFlow.DAL.Data;
+using TaskFlow.DAL.Entities;
 using TaskFlow.DAL.Interfaces;
 using TaskFlow.DAL.Repositories;
 
@@ -45,11 +48,22 @@ builder.Services.AddDbContext<TaskFlowDbContext>(options =>
     )
 );
 
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+})
+.AddEntityFrameworkStores<TaskFlowDbContext>()
+.AddSignInManager();
+
 //repos
 builder.Services.AddScoped<ITaskItemRepository, TaskItemRepository>();
 
 //services
 builder.Services.AddScoped<ITaskItemService, TaskItemService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 //validator
 builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskItemRequestValidator>();
