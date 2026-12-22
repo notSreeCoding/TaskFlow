@@ -21,13 +21,6 @@ namespace TaskFlow.DAL.Repositories
 			await _context.TaskItems.AddAsync(task);
 		}
 
-		public Task<List<TaskItem>> GetAllAsync()
-		{
-			return _context.TaskItems
-				.AsNoTracking()
-				.ToListAsync();
-		}
-
 		public Task<PageSlice<TaskItem>> GetPagedAsync(TaskQueryOptions options)
 		{
 			IQueryable<TaskItem> query = _context.TaskItems

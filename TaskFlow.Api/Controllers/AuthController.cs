@@ -36,18 +36,5 @@ namespace TaskFlow.Api.Controllers
                 StatusCodes.Status201Created,
                 ApiResponse<bool>.Ok(true, "User registered successfully."));
         }
-
-        [HttpPost("login")]
-        public async Task<ActionResult<ApiResponse<bool>>> Login([FromBody] LoginRequest request)
-        {
-            var succeeded = await _authService.LoginAsync(request);
-
-            if (!succeeded)
-            {
-                return Unauthorized(ApiResponse<bool>.Fail("Invalid email or password."));
-            }
-
-            return Ok(ApiResponse<bool>.Ok(true, "Login successful."));
-        }
     }
 }

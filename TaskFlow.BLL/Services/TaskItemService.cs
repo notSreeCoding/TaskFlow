@@ -1,4 +1,3 @@
-using System.Security.AccessControl;
 using TaskFlow.BLL.DTOs;
 using TaskFlow.BLL.DTOs.Common;
 using TaskFlow.DAL.Common;
@@ -44,12 +43,6 @@ namespace TaskFlow.BLL.Services
             await _repository.SaveChangesAsync();
 
             return true;
-        }
-
-        public async Task<List<TaskItemResponse>> GetAllAsync()
-        {
-            var tasks = await _repository.GetAllAsync();
-            return tasks.Select(MapToResponse).ToList();
         }
 
         public async Task<PagedResponse<TaskItemResponse>> GetPagedAsync(TaskQueryRequest request)
