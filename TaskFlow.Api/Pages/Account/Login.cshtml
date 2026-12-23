@@ -1,0 +1,21 @@
+@page "/account/login"
+@model TaskFlow.Api.Pages.Account.LoginModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<h2>TaskFlow Login</h2>
+
+<form method="post" asp-antiforgery="true">
+
+    <div asp-validation-summary="All"></div>
+
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <label asp-for="Input.Email"></label>
+    <input asp-for="Input.Email" type="email" />
+
+    <label asp-for="Input.Password"></label>
+    <input asp-for="Input.Password" type="password" />
+
+    <button type="submit">Login</button>
+
+</form>

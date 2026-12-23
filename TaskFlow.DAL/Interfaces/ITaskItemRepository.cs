@@ -5,7 +5,6 @@ namespace TaskFlow.DAL.Interfaces
 {
     public interface ITaskItemRepository
     {
-        Task<List<TaskItem>> GetAllAsync();
         Task<PageSlice<TaskItem>> GetPagedAsync(TaskQueryOptions options);
         Task<TaskItem?> GetByIdAsync(int id);
         Task AddAsync(TaskItem task);

@@ -1,11 +1,13 @@
-using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 using TaskFlow.Api.Common;
 using TaskFlow.BLL.DTOs;
 using TaskFlow.BLL.DTOs.Common;
 
 namespace TaskFlow.Api.Controllers
 {
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
     [ApiController]
     [Route("api/tasks")]
     public class TaskItemController : ControllerBase
@@ -89,11 +91,5 @@ namespace TaskFlow.Api.Controllers
             return Ok(ApiResponse<object?>
                 .Ok(null, "Task deleted successfully."));
         }
-
-		[HttpGet("test-error")]
-		public IActionResult TestError()
-		{
-			throw new InvalidOperationException("Testing middleware");
-		}
 	}
 }

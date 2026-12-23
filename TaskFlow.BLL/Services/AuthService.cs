@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using TaskFlow.BLL.DTOs.Auth;
 using TaskFlow.BLL.Interfaces;
 using TaskFlow.DAL.Entities;
@@ -18,16 +18,6 @@ namespace TaskFlow.BLL.Services
             _signInManager = signInManager;
         }
 
-        public async Task<bool> LoginAsync(LoginRequest request)
-        {
-            var user = await _userManager.FindByEmailAsync(request.Email.Trim());
-            if (user is null) return false;
-
-            var check = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
-
-            return check.Succeeded;
-        }
-
         public Task<IdentityResult> RegisterAsync(RegisterRequest request)
         {
             var email = request.Email.Trim();
@@ -42,5 +32,15 @@ namespace TaskFlow.BLL.Services
 
             return _userManager.CreateAsync(user, request.Password);
         }
+
+        public async Task<bool> SignInAsync(LoginRequest request)
+        {
+			var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+			if (user is null) return false;
+
+			var check = await _signInManager.PasswordSignInAsync(user, request.Password, isPersistent:false , lockoutOnFailure: true);
+
+			return check.Succeeded;
+		}
     }
 }
